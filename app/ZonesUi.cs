@@ -76,9 +76,10 @@ partial class ZonesUi : Form {
         BuildTop();
         BuildBottom();
 
-        string folder = gameArg ?? settings.Get("game", null);
-        if (!ZoneFile.LooksLikeVillage(folder) && gameArg == null) folder = ZoneFile.FindVillage();
-        if (folder != null && (gameArg != null || ZoneFile.LooksLikeVillage(folder))) UseFolder(folder, gameArg == null);
+        string folder = gameArg ?? ZoneFile.FindRunningGame() ?? settings.Get("game", null);
+        if (!ZoneFile.LooksLikeGame(folder) && gameArg == null) folder = ZoneFile.FindGame();
+        gameFixed = gameArg;
+        if (folder != null && (gameArg != null || ZoneFile.LooksLikeGame(folder))) UseFolder(folder, gameArg == null);
 
         // start at the top with nothing focused (a focused slider made the list scroll under the top bar)
         Shown += (s, e) => { ActiveControl = null; scroll.AutoScrollPosition = new Point(0, 0); };
@@ -138,7 +139,12 @@ partial class ZonesUi : Form {
 
     // ---- one part at a time (2026-10-28) ----------------------------------------------------------------------------------
     ZoneBox BoxOf(string slot) { foreach (var b in boxes) if (b.Slot == slot) return b; return null; }
-    bool Has(string slot) { int gun = live == null ? 0 : live.Gun; return allGuns.Checked || gun <= 0 || Program.HasPart(gun, slot); }
+    string gameFixed;   // --game <folder>: the window stays on that folder
+    bool Has(string slot) {
+        if (live != null && live.Only != null) return live.Only.Contains(slot);   // 2026-11-30: the game names its zones itself
+        if (!file.IsVillage && file.Folder != null) return slot == "grip";        // another game, not running yet: its one zone
+        int gun = live == null ? 0 : live.Gun; return allGuns.Checked || gun <= 0 || Program.HasPart(gun, slot);
+    }
 
     List<Entry> Entries() {
         var r = new List<Entry>();
@@ -249,7 +255,7 @@ partial class ZonesUi : Form {
     }
 
     void PickFolder() {
-        using (var d = new FolderBrowserDialog { Description = "Pick Resident Evil Village's install folder (the one with re8.exe)" }) {
+        using (var d = new FolderBrowserDialog { Description = "Pick the game's folder (Village: the one with re8.exe; another game: the one with its program)" }) {
             if (d.ShowDialog(this) == DialogResult.OK) UseFolder(d.SelectedPath, true);
         }
     }
@@ -263,17 +269,22 @@ partial class ZonesUi : Form {
         if (file.Folder == null) {
             if ((DateTime.Now - lastFind).TotalMilliseconds > FIND_GAME_EVERY_MS) {
                 lastFind = DateTime.Now;
-                string f = ZoneFile.FindVillage();
+                string f = ZoneFile.FindGame();
                 if (f != null) UseFolder(f, true);
             }
-            status.Text = "Village not found: press GAME FOLDER...";
+            status.Text = "no game found: press GAME FOLDER...";
             status.ForeColor = Bad;
             return;
         }
         bool alive = file.ScriptAlive();
+        if (!alive && gameFixed == null && (DateTime.Now - lastFind).TotalMilliseconds > FIND_GAME_EVERY_MS) {   // 2026-11-30: another game was started
+            lastFind = DateTime.Now;
+            string running = ZoneFile.FindRunningGame();
+            if (running != null && !string.Equals(running, file.Folder, StringComparison.OrdinalIgnoreCase)) { UseFolder(running, true); return; }
+        }
         live = alive ? (file.ReadState() ?? live) : null;
         if (!alive) {
-            status.Text = "Village found, but the game is not running (or the zones script is not in it)";
+            status.Text = file.GameName + " found, but the game is not running (or the zones script is not in it)";
             status.ForeColor = Warn;
         } else if (live == null || live.Gun <= 0) {
             status.Text = "connected · no gun in hand: the sliders set ALL GUNS";

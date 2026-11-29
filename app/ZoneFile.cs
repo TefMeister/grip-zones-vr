@@ -21,6 +21,8 @@ class LiveZone {
 
 class LiveState {
     public int Gun;
+    public string Game = "";   // 2026-11-30: a game other than Village names itself ("the-darkness")
+    public List<string> Only;  // 2026-11-30: when the game says so, the only zones it has (the window shows no other box)
     public int Spot;   // 2026-10-28: where the left hand is (bridge slot 153), for Hand Poser's docked wrist box
     public List<LiveZone> Zones = new List<LiveZone>();
     public LiveZone Find(string key) { foreach (var z in Zones) if (z.Key == key) return z; return null; }
@@ -29,7 +31,19 @@ class LiveState {
 class ZoneFile {
     public const double STALE_SEC = 3.0;   // zones_state.json older than this = the game script is not running
     public string Folder { get; private set; }
-    public string DataDir { get { return Folder == null ? null : Path.Combine(Folder, "reframework", "data", "visceral_re8"); } }
+    // 2026-11-30 (Tefa: "we need to get the window view tools working in here now", The Darkness): a game that is not
+    // Village keeps the same two files in reframework\data\grip_zones, a folder its mod creates; Village keeps its own.
+    public const string OTHER_GAME_DIR = "grip_zones";
+    public string DataDir { get {
+        if (Folder == null) return null;
+        string other = OtherDir(Folder);
+        return Directory.Exists(other) && !LooksLikeVillage(Folder) ? other : Path.Combine(Folder, "reframework", "data", "visceral_re8");
+    } }
+    static string OtherDir(string folder) { return Path.Combine(folder, "reframework", "data", OTHER_GAME_DIR); }
+    public static bool LooksLikeOtherGame(string folder) { return folder != null && Directory.Exists(OtherDir(folder)); }
+    public static bool LooksLikeGame(string folder) { return LooksLikeVillage(folder) || LooksLikeOtherGame(folder); }
+    public bool IsVillage { get { return LooksLikeVillage(Folder); } }
+    public string GameName { get { return Folder == null || IsVillage ? "Village" : "the game"; } }
     public string ZonesPath { get { return DataDir == null ? null : Path.Combine(DataDir, "zones.json"); } }
     public string StatePath { get { return DataDir == null ? null : Path.Combine(DataDir, "zones_state.json"); } }
 
@@ -50,6 +64,30 @@ class ZoneFile {
         }
         return null;
     }
+
+    // Village first; then any running program whose folder holds a grip_zones data folder (its mod made it)
+    public static string FindGame() {
+        string v = FindVillage();
+        if (v != null) return v;
+        foreach (var name in OtherGames)
+            foreach (var p in Process.GetProcessesByName(name)) {
+                try { string d = Path.GetDirectoryName(p.MainModule.FileName); if (LooksLikeOtherGame(d)) return d; } catch (Exception) { }
+            }
+        return null;
+    }
+    // The game that is RUNNING right now (Village or another), or null: it wins over the folder remembered from last time,
+    // so the window follows whichever game was started.
+    public static string FindRunningGame() {
+        foreach (var p in Process.GetProcessesByName("re8")) {
+            try { string d = Path.GetDirectoryName(p.MainModule.FileName); if (LooksLikeVillage(d)) return d; } catch (Exception) { }
+        }
+        foreach (var name in OtherGames)
+            foreach (var p in Process.GetProcessesByName(name)) {
+                try { string d = Path.GetDirectoryName(p.MainModule.FileName); if (LooksLikeOtherGame(d)) return d; } catch (Exception) { }
+            }
+        return null;
+    }
+    static readonly string[] OtherGames = { "darknessrecomp" };   // The Darkness VR (our own port), 2026-11-30
 
     // ---- zones.json ---------------------------------------------------------------------------------------------------
     public Dictionary<string, object> Load() {
@@ -121,6 +159,11 @@ class ZoneFile {
             object v;
             var st = new LiveState { Gun = o.TryGetValue("gun", out v) ? (int)Json.Num(v, 0) : 0 };
             if (o.TryGetValue("spot", out v)) st.Spot = (int)Json.Num(v, 0);
+            if (o.TryGetValue("game", out v) && Json.Str(v) != null) st.Game = Json.Str(v);
+            if (o.TryGetValue("only", out v) && Json.Arr(v) != null) {
+                st.Only = new List<string>();
+                foreach (var item in Json.Arr(v)) { string k = Json.Str(item); if (k != null) st.Only.Add(k); }
+            }
             if (o.TryGetValue("zones", out v) && Json.Arr(v) != null)
                 foreach (var item in Json.Arr(v)) {
                     var z = Json.Obj(item);

@@ -111,6 +111,23 @@ static class Program {
         check(f.ScriptAlive(), "a fresh state file counts as the game script running");
         File.WriteAllText(f.StatePath, "{\"t\":1,\"gun\":30");
         check(f.ReadState() == null, "a half-written state file is skipped, not a crash");
+
+        // 2026-11-30: a game that is not Village (The Darkness): its own data folder, and it names its zones itself
+        check(f.DataDir.EndsWith("visceral_re8"), "a folder without the other-game data folder uses Village's");
+        string other = Path.Combine(folder, "other-game");
+        Directory.CreateDirectory(Path.Combine(other, "reframework", "data", ZoneFile.OTHER_GAME_DIR));
+        var g = new ZoneFile();
+        g.Use(other);
+        check(ZoneFile.LooksLikeGame(other) && !g.IsVillage, "a folder with the other-game data folder counts as a game");
+        check(g.DataDir.EndsWith(ZoneFile.OTHER_GAME_DIR), "...and its files live in that folder");
+        File.WriteAllText(g.StatePath, "{\"game\":\"the-darkness\",\"gun\":124,\"spot\":0,\"only\":[\"grip\"],\"zones\":[{\"key\":\"grip\",\"on\":true,\"r_cm\":20.3,\"hand_cm\":4.5}]}");
+        var gs = g.ReadState();
+        check(gs != null && gs.Game == "the-darkness" && gs.Only != null && gs.Only.Count == 1 && gs.Only[0] == "grip", "the game's own zone list is read");
+        check(gs != null && gs.Find("grip") != null && Math.Abs(gs.Find("grip").RadiusCm - 20.3) < 1e-9, "its zone's size is read");
+        var ga = g.Load();
+        ZoneFile.SetOffset(ga, "124", "grip", 0.03, -0.065, 0.015);
+        g.Save(ga);
+        check(Math.Abs(ZoneFile.Effective(g.Load(), "124", "grip", "y") + 0.065) < 1e-12, "a zone saved for the other game reads back");
         Console.WriteLine(ok ? "SELFTEST OK" : "SELFTEST FAILED");
         return ok;
     }
