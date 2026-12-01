@@ -61,7 +61,10 @@ partial class ZonesUi : Form {
         Ticks.NameSection = (c, n) => nudge.Section(c, n);   // 2026-11-08: the buttons reach the zone clicked last
         nudge.Navigate = true;   // 2026-11-24: Hand Poser's scheme: LT section, LS slider, RS tune, A tick, B untick, X undo, Y redo (NudgeNav.cs)
         nudge.UndoContext = () => Group() + "|" + entryKey;   // the one undo forgets its steps when the gun or the open part changes
-        boxes.Add(new ZoneBox(this, "mag", "START: GRAB THE MAGAZINE", "left grip holds the seated magazine; LT (handguns: LT held + right B) takes it out into the hand"));
+        boxes.Add(new ZoneBox(this, "mag", "START: GRAB THE MAGAZINE", "left grip docks under the seated magazine; B drops it into the hand, or with a spare in hand pull it out"));
+        // 2026-12-01 (Tefa: "i would rather just have Grip zones have the different gun parts listed"): the custom
+        // (high-capacity) magazine is its own part, with its own zone and hand hold; on only while it is fitted
+        boxes.Add(new ZoneBox(this, "mag-hc", "START: THE HIGH-CAPACITY MAGAZINE", "the same as the magazine, for the bigger one: on only while it is fitted"));
         boxes.Add(new ZoneBox(this, "well", "LAND: THE WELL", "where a magazine goes in: LG held + LT (handguns: LG + LT held and a push in)"));
         boxes.Add(new ZoneBox(this, "part", "START: SLIDE / PUMP / BOLT", "left grip in it takes it"));
         // 2026-10-28 (Tefa: "another pair is called slide left"): a pistol slide's left-side sphere, its own hold and pose
@@ -152,6 +155,7 @@ partial class ZonesUi : Form {
         // 2026-12-01 (Tefa: "the description is wrong"; the two-magazine reload of Visceral RE8 rebuild 2, RE8-105)
         if (Has("mag")) r.Add(new Entry { Key = "mag", Label = "magazine  (LG docks under it; B drops it into the hand, or with a spare in hand pull it out)", Shows = new Control[] { BoxOf("mag") } });
         bool shellPort = !allGuns.Checked && live != null && Program.IsPump(live.Gun);
+        if (Has("mag-hc")) r.Add(new Entry { Key = "mag-hc", Label = "high-capacity magazine  (on only while it is fitted)", Shows = new Control[] { BoxOf("mag-hc") } });
         if (Has("well")) r.Add(new Entry { Key = "well", Label = shellPort ? "the shell port  (where a shell goes in)" : "the well  (where a magazine goes in)", Shows = new Control[] { BoxOf("well") } });
         if (Has("part") && Has("slide-left") && !allGuns.Checked && partName == "slide") {   // a pistol: the slide from either side
             r.Add(new Entry { Key = "part", Label = "slide, right side  (where LG takes it)", Shows = new Control[] { BoxOf("part") } });

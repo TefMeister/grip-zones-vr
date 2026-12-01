@@ -53,6 +53,7 @@ static class Program {
         // 2026-11-01: no front grip on pump shotguns (their front handle is the pump; the extra one "does nothing", Tefa)
         case "grip": return MagLongs.Contains(gun) || Breaks.Contains(gun);
         case "mag": return MagPistols.Contains(gun) || MagLongs.Contains(gun);
+        case "mag-hc": return MagPistols.Contains(gun) || MagLongs.Contains(gun);   // 2026-12-01: the custom magazine
         case "well": return MagPistols.Contains(gun) || MagLongs.Contains(gun) || Pumps.Contains(gun);
         case "part": return MagPistols.Contains(gun) || MagLongs.Contains(gun) || Pumps.Contains(gun);
         case "handle": return Drums.Contains(gun);   // 2026-10-30: a magazine handgun's left hand holds the magazine instead
