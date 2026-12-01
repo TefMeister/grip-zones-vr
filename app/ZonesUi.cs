@@ -149,7 +149,8 @@ partial class ZonesUi : Form {
     List<Entry> Entries() {
         var r = new List<Entry>();
         string partName = partWord.ToLowerInvariant();
-        if (Has("mag")) r.Add(new Entry { Key = "mag", Label = "magazine  (LG holds it; LG + LT takes it out, handguns LT + B)", Shows = new Control[] { BoxOf("mag") } });
+        // 2026-12-01 (Tefa: "the description is wrong"; the two-magazine reload of Visceral RE8 rebuild 2, RE8-105)
+        if (Has("mag")) r.Add(new Entry { Key = "mag", Label = "magazine  (LG docks under it; B drops it into the hand, or with a spare in hand pull it out)", Shows = new Control[] { BoxOf("mag") } });
         bool shellPort = !allGuns.Checked && live != null && Program.IsPump(live.Gun);
         if (Has("well")) r.Add(new Entry { Key = "well", Label = shellPort ? "the shell port  (where a shell goes in)" : "the well  (where a magazine goes in)", Shows = new Control[] { BoxOf("well") } });
         if (Has("part") && Has("slide-left") && !allGuns.Checked && partName == "slide") {   // a pistol: the slide from either side
