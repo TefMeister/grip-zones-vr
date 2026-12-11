@@ -42,6 +42,14 @@ plugin for Claude Code you can get it from `/lanes:setup` instead.
 Or build it yourself: `build.bat` (only the C# compiler that ships with Windows), then
 `dist\GripZones.exe --selftest build\selftest` (no game needed), then `install.ps1`.
 
+## "Unknown Publisher"
+
+Grip Zones is not signed with a paid certificate, so Windows may call it "Unknown Publisher", and PowerShell may ask before it runs `install.ps1` from a downloaded zip. That is expected for a small free tool and it is safe to go on: choose **Run** (or right-click the zip, **Properties**, tick **Unblock**, then unzip again).
+
+## Taking it off
+
+Close it, then delete the folder `%LOCALAPPDATA%\Programs\GripZones` and the **Grip Zones** icon on the desktop. Its settings are in `%APPDATA%\GripZonesVR`, which Weapon Poser shares: delete that folder only when neither is used any more. The zones you saved sit in each game's own folder (under `reframework\data`) and belong to that game's mod: leave them, unless you are taking the mod off too.
+
 ## How it works
 
 - The window writes `reframework\data\visceral_re8\zones.json` in the game folder: per gun ("3042") over "default", each
