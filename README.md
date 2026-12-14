@@ -31,8 +31,8 @@ shows no other box. The window follows whichever game is running. `[verified-liv
 
 ## Get it
 
-The newest is **v1.8** (2026-11-25): [GripZones-v1.8.zip](https://github.com/TefMeister/grip-zones-vr/releases/download/v1.8/GripZones-v1.8.zip),
-check it against `SHA256SUMS.txt` on the [release page](https://github.com/TefMeister/grip-zones-vr/releases/tag/v1.8).
+The newest is **v1.9** (2026-12-14): [GripZones-v1.9.zip](https://github.com/TefMeister/grip-zones-vr/releases/download/v1.9/GripZones-v1.9.zip),
+check it against `SHA256SUMS.txt` on the [release page](https://github.com/TefMeister/grip-zones-vr/releases/tag/v1.9).
 Unzip it, right-click
 `install.ps1` and choose **Run with PowerShell**. A **Grip Zones** icon appears on the desktop; no administrator rights
 are needed. The game half (the plugin that tests the hand and the script that draws the spheres) is part of Visceral RE8
@@ -66,7 +66,8 @@ to Grip Zones the same day (its old settings come along by themselves). The in-g
 
 ## Tested
 
-`dist\GripZones.exe --selftest`: the zone file rules, 12 checks, all pass (2026-11-01; again 2026-11-12 for v1.5, 2026-11-14 for v1.7 and 2026-11-25 for v1.8). Used inside the headset through
+`dist\GripZones.exe --selftest`: the zone file rules, 18 checks since the second game came in, all pass (2026-11-01; again 2026-11-12 for v1.5, 2026-11-14 for v1.7, 2026-11-25 for v1.8 and 2026-12-14 for v1.9).
+`test\nav_test.py` (the controller layout against a pretend game and pretend controllers): all pass (2026-12-14). Used inside the headset through
 Window View to tune Visceral RE8's zones since 2026-10-25.
 
 ## Credits
