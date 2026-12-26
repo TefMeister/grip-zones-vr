@@ -70,6 +70,23 @@ to Grip Zones the same day (its old settings come along by themselves). The in-g
 `test\nav_test.py` (the controller layout against a pretend game and pretend controllers): all pass (2026-12-14). Used inside the headset through
 Window View to tune Visceral RE8's zones since 2026-10-25.
 
+## Virus scanners may flag this download
+
+We asked about 74 virus scanners about this download (version v1.9, asked 2026-12-26). Most find nothing, and neither does Windows' own scanner. These flag it as possibly not safe:
+
+- `GripZones-v1.9.zip`: Kingsoft: malware.kb.c.902; Malwarebytes: MachineLearning/Anomalous.100%
+
+Every label above is a general one, a guess from the file's shape, not the name of one particular known virus. Small, new programs without a paid maker's certificate get such labels, and so do tools that reach into a running game. We do not pay for a certificate, so this will likely stay.
+
+What you can do:
+
+- Read the source in this repository; the download is built from it.
+- Ask the scanners yourself: look the file's fingerprint (SHA-256) up at virustotal.com.
+- A newer version is a new file and can get other answers than the ones above.
+- If your own virus scanner stops it, do not switch the scanner off for us. Open an issue here instead.
+
+Fingerprint of `GripZones-v1.9.zip`: `05b2074c6f525a82b99988ca1d20c175d1ef25c5dc450467ebd2f6b1f988d3f2`
+
 ## Credits
 
 - **praydog**, [REFramework](https://github.com/praydog/REFramework), which runs the game half.
